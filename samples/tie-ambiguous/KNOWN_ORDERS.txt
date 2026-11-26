@@ -1,0 +1,3 @@
+All blocks except block 3 are unique. Block 3 is dual-mono and intentionally ambiguous.
+Known orders for other blocks (0=keep, 1=swap):
+0, 1, 0, 0, 1, 0

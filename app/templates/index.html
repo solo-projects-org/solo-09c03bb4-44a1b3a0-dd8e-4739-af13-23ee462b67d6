@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>双人播客轨序校正台</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+  </head>
+  <body>
+    <header class="hero">
+      <div>
+        <p class="eyebrow">Flask · NumPy · 线性全局动态规划</p>
+        <h1>双人播客分块轨序校正</h1>
+        <p class="lede">
+          按编号载入等长、同采样率双声道 PCM WAV；以首块为基准，最小化所有相交块重叠样点的两轨平方差。
+        </p>
+      </div>
+      <div class="hero-badge" id="healthBadge">检查服务中…</div>
+    </header>
+
+    <main class="layout">
+      <section class="panel controls">
+        <h2>1. 载入编号 WAV</h2>
+        <div class="control-row" id="datasetButtons">
+          <button class="button primary" data-dataset="demo" type="button">载入清晰样例</button>
+          <button class="button" data-dataset="tie-ambiguous" type="button">载入并列最优样例</button>
+        </div>
+        <div class="control-row">
+          <form id="uploadForm" class="upload-form">
+            <label class="file-label">
+              <input id="wavFiles" name="wavs" type="file" accept=".wav,audio/wav" multiple required />
+              <span>选择多个按数字编号的 WAV…</span>
+            </label>
+            <button class="button primary" type="submit">上传并按编号载入</button>
+          </form>
+        </div>
+        <div class="control-row">
+          <form id="directoryForm" class="directory-form">
+            <input
+              id="directoryPath"
+              class="path-input"
+              type="text"
+              value="/data/numbered"
+              placeholder="/path/to/numbered-wavs"
+              aria-label="服务器上的编号 WAV 目录"
+            />
+            <button class="button" type="submit">从服务器目录按编号载入</button>
+          </form>
+        </div>
+        <p class="hint">
+          文件名示例：<code>block_000.wav</code>、<code>block_001.wav</code>。所有文件必须等长、同采样率且为双声道 PCM。
+          Docker Compose 会把宿主机 <code>./audio-data</code> 挂载到 <code>/data/numbered</code>；放入编号 WAV 后刷新，可点击“挂载目录”。
+        </p>
+        <div id="datasetList" class="dataset-list"></div>
+        <div id="formError" class="error-box" role="alert" hidden></div>
+      </section>
+
+      <section class="panel summary" id="summaryPanel" hidden>
+        <h2>2. 全局误差与轨序</h2>
+        <div class="metrics" id="metrics"></div>
+        <div class="action-row">
+          <button class="button" id="recalculateButton" type="button">按当前人工指定重算</button>
+          <span class="save-hint">修改任意“人工轨序”也会立即重算。</span>
+        </div>
+      </section>
+
+      <section class="panel audio-panel" id="audioPanel" hidden></section>
+
+      <section class="panel blocks-panel" id="blocksPanel" hidden>
+        <div class="section-heading">
+          <h2>3. 逐块核对与人工指定</h2>
+          <div class="legend">
+            <span><i class="dot unique"></i>全局最优中唯一</span>
+            <span><i class="dot ambiguous"></i>并列最优，轨序不唯一</span>
+            <span><i class="dot manual"></i>人工约束</span>
+          </div>
+        </div>
+        <div class="block-grid" id="blockGrid"></div>
+      </section>
+
+      <section class="panel pairs-panel" id="pairsPanel" hidden>
+        <details>
+          <summary>查看每对相交块的重叠平方差</summary>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>块对</th>
+                  <th>间隔</th>
+                  <th>重叠样点</th>
+                  <th>同序误差</th>
+                  <th>反序误差</th>
+                  <th>候选采用</th>
+                </tr>
+              </thead>
+              <tbody id="pairsBody"></tbody>
+            </table>
+          </div>
+        </details>
+      </section>
+    </main>
+
+    <footer>
+      <p>重叠区使用线性淡入淡出窗，并按样点归一化全部贡献权重；同一样点的权重和为 1。只有所有块的轨序均唯一确定时，服务端才生成两条试听 WAV。</p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+  </body>
+</html>

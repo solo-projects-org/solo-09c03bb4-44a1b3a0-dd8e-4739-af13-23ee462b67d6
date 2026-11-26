@@ -1,0 +1,22 @@
+services:
+  web:
+    build: .
+    image: podcast-track-order-fixer:latest
+    ports:
+      - "${WEB_PORT:-8000}:8000"
+    environment:
+      PORT: "8000"
+      AUDIO_DIR: /data/numbered
+    volumes:
+      - ./audio-data:/data/numbered:ro
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; r=urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3); raise SystemExit(0 if r.status == 200 else 1)"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
